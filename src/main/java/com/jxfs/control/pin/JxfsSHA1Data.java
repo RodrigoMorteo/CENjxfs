@@ -5,4 +5,12 @@ package com.jxfs.control.pin;
 
 import com.jxfs.general.JxfsType;
 
-class JxfsSHA1Data extends JxfsType {}
+public class JxfsSHA1Data extends JxfsType {
+    /**
+     * A deep copy of this object.
+     */
+    @Override
+    public JxfsType copy() {
+        return new JxfsSHA1Data();
+    }
+}

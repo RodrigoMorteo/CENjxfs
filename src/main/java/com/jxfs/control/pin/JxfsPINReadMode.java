@@ -5,6 +5,13 @@ package com.jxfs.control.pin;
 
 import com.jxfs.general.JxfsType;
 
-class JxfsPINReadMode extends JxfsType {
+public class JxfsPINReadMode extends JxfsType {
 
+    /**
+     * A deep copy of this object.
+     */
+    @Override
+    public JxfsType copy() {
+        return new JxfsPINReadMode();
+    }
 }

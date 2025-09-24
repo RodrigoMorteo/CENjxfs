@@ -93,4 +93,13 @@ public class JxfsThresholdStatus extends JxfsType implements Cloneable
         // ... Implementation to generate a string representation ...
     	return null;
     }
+
+    /**
+     * A deep copy of this object.
+     */
+    @Override
+    public JxfsType copy() {
+        JxfsThresholdStatus newThresholdStatus = new JxfsThresholdStatus(this.thresholdState);
+        return newThresholdStatus;
+    }
 }

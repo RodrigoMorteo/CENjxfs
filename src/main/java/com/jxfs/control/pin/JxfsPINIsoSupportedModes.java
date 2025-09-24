@@ -38,6 +38,13 @@ class JxfsPINIsoSupportedModes extends JxfsType implements Serializable {
     	return dischargeECcard;
     }
 
-
+    /**
+     * A deep copy of this object.
+     */
+    @Override
+    public JxfsType copy() {
+        JxfsPINIsoSupportedModes newModes = new JxfsPINIsoSupportedModes(this.chargeAccount, this.chargeCreditCard, this.chargeECcard, this.chargeCash, this.chargeInternationalECcard, this.dischargeECcard);
+        return newModes;
+    }
 
 }

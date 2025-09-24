@@ -6,4 +6,12 @@ package com.jxfs.control.pin;
 
 import com.jxfs.general.JxfsType;
 
-class JxfsPINChipPresentationModes extends JxfsType {}
+class JxfsPINChipPresentationModes extends JxfsType {
+    /**
+     * A deep copy of this object.
+     */
+    @Override
+    public JxfsType copy() {
+        return new JxfsPINChipPresentationModes();
+    }
+}

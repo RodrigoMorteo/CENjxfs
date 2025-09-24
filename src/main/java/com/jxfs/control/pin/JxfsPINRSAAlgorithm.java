@@ -5,4 +5,9 @@ package com.jxfs.control.pin;
 
 import com.jxfs.general.JxfsType;
 
-public class JxfsPINRSAAlgorithm extends JxfsType {}
+public class JxfsPINRSAAlgorithm extends JxfsType {
+    @Override
+    public JxfsType copy() {
+        return new JxfsPINRSAAlgorithm();
+    }
+}

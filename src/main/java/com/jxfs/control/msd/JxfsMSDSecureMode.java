@@ -31,4 +31,13 @@ public class JxfsMSDSecureMode extends JxfsType {
         this.securityCheck = securityCheck;
         this.secureTestCard = secureTestCard;
     }
+
+    /**
+     * A deep copy of this object.
+     */
+    @Override
+    public JxfsType copy() {
+        JxfsMSDSecureMode newMode = new JxfsMSDSecureMode(this.securityCheck, this.secureTestCard);
+        return newMode;
+    }
 }

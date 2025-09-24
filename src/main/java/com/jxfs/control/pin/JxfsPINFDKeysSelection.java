@@ -6,4 +6,9 @@ package com.jxfs.control.pin;
 
 import com.jxfs.general.JxfsType;
 
-class JxfsPINFDKeysSelection extends JxfsType {}
+public class JxfsPINFDKeysSelection extends JxfsType {
+    @Override
+    public JxfsType copy() {
+        return new JxfsPINFDKeysSelection();
+    }
+}

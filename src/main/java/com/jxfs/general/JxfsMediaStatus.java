@@ -60,4 +60,13 @@ public class JxfsMediaStatus extends JxfsType implements Cloneable, IJxfsConst {
     	return ""; 
     }
     
+    /**
+     * A deep copy of this object.
+     */
+    @Override
+    public JxfsType copy() {
+        JxfsMediaStatus newMediaStatus = new JxfsMediaStatus();
+        newMediaStatus.mediaState = this.mediaState;
+        return newMediaStatus;
+    }
 }

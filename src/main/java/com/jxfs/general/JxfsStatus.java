@@ -106,4 +106,20 @@ public class JxfsStatus  extends JxfsType implements Cloneable //TODO: Check inh
     boolean isManipulated() {
 		return manipulated;}
 
+    /**
+     * A deep copy of this object.
+     */
+    @Override
+    public JxfsType copy() {
+        JxfsStatus newStatus = new JxfsStatus();
+        newStatus.open = this.open;
+        newStatus.claimPending = this.claimPending;
+        newStatus.claimed = this.claimed;
+        newStatus.busy = this.busy;
+        newStatus.hardwareError = this.hardwareError;
+        newStatus.userActionError = this.userActionError;
+        newStatus.powerSave = this.powerSave;
+        newStatus.manipulated = this.manipulated;
+        return newStatus;
+    }
 }

@@ -5,4 +5,4 @@ package com.jxfs.control.pin;
 
 import com.jxfs.general.JxfsType;
 
-class JxfsPINChipValidationData extends JxfsType {}
+abstract class JxfsPINChipValidationData extends JxfsType {}

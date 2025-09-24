@@ -40,4 +40,13 @@ public class JxfsMSDTracks extends JxfsType {
         this.track2 = track2;
         this.track3 = track3;
     }
+
+    /**
+     * A deep copy of this object.
+     */
+    @Override
+    public JxfsType copy() {
+        JxfsMSDTracks newTracks = new JxfsMSDTracks(this.track1, this.track2, this.track3);
+        return newTracks;
+    }
 }

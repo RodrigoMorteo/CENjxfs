@@ -17,7 +17,21 @@ class JxfsPINHsmInitData extends JxfsType implements Serializable {
                             // 0x00 0x00 0x00 0x00 0x00 0x00 0x00 the online time will be set to a
                             // value in the past.
 
-    JxfsPINHsmInitData (int initMode, byte[] onlineTime ){}
+    JxfsPINHsmInitData (int initMode, byte[] onlineTime ){
+        this.initMode = initMode;
+        if (onlineTime != null) {
+            this.onlineTime = new byte[onlineTime.length];
+            System.arraycopy(onlineTime, 0, this.onlineTime, 0, onlineTime.length);
+        } else {
+            this.onlineTime = null;
+        }
+    }
 
-
+    /**
+     * A deep copy of this object.
+     */
+    @Override
+    public JxfsType copy() {
+        return new JxfsPINHsmInitData(this.initMode, this.onlineTime);
+    }
 }

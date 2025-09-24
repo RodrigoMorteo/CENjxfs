@@ -5,4 +5,9 @@ package com.jxfs.control.pin;
 
 import com.jxfs.general.JxfsType;
 
-class JxfsPINEMVRSAIntegrityAlgorithm extends JxfsType{}
+public class JxfsPINEMVRSAIntegrityAlgorithm extends JxfsType{
+    @Override
+    public JxfsType copy() {
+        return new JxfsPINEMVRSAIntegrityAlgorithm();
+    }
+}

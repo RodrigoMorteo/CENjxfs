@@ -5,4 +5,9 @@ package com.jxfs.control.pin;
 
 import com.jxfs.general.JxfsType;
 
-class JxfsPINCertificateType extends JxfsType {}
+public class JxfsPINCertificateType extends JxfsType {
+    @Override
+    public JxfsType copy() {
+        return new JxfsPINCertificateType();
+    }
+}

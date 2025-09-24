@@ -5,4 +5,9 @@ package com.jxfs.control.pin;
 
 import com.jxfs.general.JxfsType;
 
-class JxfsPINOffset extends JxfsType {}
+public class JxfsPINOffset extends JxfsType {
+    @Override
+    public JxfsType copy() {
+        return new JxfsPINOffset();
+    }
+}

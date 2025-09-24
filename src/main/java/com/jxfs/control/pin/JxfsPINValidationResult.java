@@ -5,4 +5,12 @@ package com.jxfs.control.pin;
 
 import com.jxfs.general.JxfsType;
 
-class JxfsPINValidationResult extends JxfsType {}
+class JxfsPINValidationResult extends JxfsType {
+    /**
+     * A deep copy of this object.
+     */
+    @Override
+    public JxfsType copy() {
+        return new JxfsPINValidationResult();
+    }
+}

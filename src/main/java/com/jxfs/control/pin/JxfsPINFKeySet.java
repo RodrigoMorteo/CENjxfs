@@ -46,4 +46,14 @@ public class JxfsPINFKeySet extends JxfsType {
         // ... logic to check if all properties are false ...
     	return false;
     }
+
+    /**
+     * A deep copy of this object.
+     */
+    @Override
+    public JxfsType copy() {
+        JxfsPINFKeySet newFKeySet = new JxfsPINFKeySet(this.fk0, this.fk1, this.fk000);
+        // Copy other fields if they exist
+        return newFKeySet;
+    }
 }

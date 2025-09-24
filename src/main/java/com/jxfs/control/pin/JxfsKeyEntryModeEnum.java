@@ -5,6 +5,7 @@ package com.jxfs.control.pin;
  */
 
 import com.jxfs.general.JxfsEnum;
+import com.jxfs.general.JxfsType;
 
 public final class JxfsKeyEntryModeEnum extends JxfsEnum {
 
@@ -31,5 +32,10 @@ public final class JxfsKeyEntryModeEnum extends JxfsEnum {
 
     public int compareTo(JxfsKeyEntryModeEnum type) {
         return (Ordinal - type.Ordinal);
+    }
+
+    @Override
+    public JxfsType copy() {
+        return new JxfsKeyEntryModeEnum(Id);
     }
 }

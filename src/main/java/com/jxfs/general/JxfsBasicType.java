@@ -1,25 +1,43 @@
 package com.jxfs.general;
 
 import java.io.Serializable;
+import java.util.Objects;
 
-/*
-* This class can be used in cases where just a simple serializable data element is required, in order to avoid the proliferation of JxfsType subclasses.
-*/
-public class JxfsBasicType extends JxfsType implements Serializable {
-    // Properties
-    protected Serializable value; //Initialized by device Service Classes. Holds a serializable object. Its class will vary depending on the Device Service and the place where this object is used.
+/**
+ * This class can be used in cases where just a simple serializable data element is required, in order to avoid the
+ * proliferation of JxfsType subclasses.
+ */
+public final class JxfsBasicType extends JxfsType {
+    private final Serializable value;
 
-    // Constructor
     public JxfsBasicType(Serializable value) {
         this.value = value;
     }
 
-    // Methods
     public Serializable getValue() {
-        return value;
+        return this.value;
     }
 
-    public void setValue(Serializable value) {
-        this.value = value;
+    public JxfsType copy() {
+        return new JxfsBasicType(this.value);
+    }
+
+    public boolean equals(Object o) {
+        if (this == o) {
+            return true;
+        } else if (o != null && this.getClass() == o.getClass()) {
+            JxfsBasicType that = (JxfsBasicType)o;
+            return Objects.equals(this.value, that.value);
+        } else {
+            return false;
+        }
+    }
+
+    public int hashCode() {
+        return Objects.hash(new Object[]{this.value});
+    }
+
+    public String toString() {
+        return "JxfsBasicType{value=" + this.value + "}";
     }
 }

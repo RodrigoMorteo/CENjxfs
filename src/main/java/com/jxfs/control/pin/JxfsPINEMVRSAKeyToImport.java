@@ -5,4 +5,12 @@ package com.jxfs.control.pin;
 
 import com.jxfs.general.JxfsType;
 
-class JxfsPINEMVRSAKeyToImport extends JxfsType {}
+public class JxfsPINEMVRSAKeyToImport extends JxfsType {
+    /**
+     * A deep copy of this object.
+     */
+    @Override
+    public JxfsType copy() {
+        return new JxfsPINEMVRSAKeyToImport();
+    }
+}

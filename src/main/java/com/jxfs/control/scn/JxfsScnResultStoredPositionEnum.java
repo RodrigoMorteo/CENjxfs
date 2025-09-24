@@ -1,6 +1,7 @@
 package com.jxfs.control.scn;
 
 import com.jxfs.general.JxfsEnum;
+import com.jxfs.general.JxfsType;
 
 /** posible destinations of one item after been scanned or processed */
 public final class JxfsScnResultStoredPositionEnum extends JxfsEnum {
@@ -26,6 +27,14 @@ public final class JxfsScnResultStoredPositionEnum extends JxfsEnum {
 
     private JxfsScnResultStoredPositionEnum(String myId) {
         super(myId);
+    }
+
+    /**
+     * A deep copy of this object.
+     */
+    @Override
+    public JxfsType copy() {
+        return new JxfsScnResultStoredPositionEnum(this._fieldName);
     }
 }
 

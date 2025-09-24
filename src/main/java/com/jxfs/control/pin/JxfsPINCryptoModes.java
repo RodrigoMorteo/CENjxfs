@@ -7,4 +7,12 @@ package com.jxfs.control.pin;
 
 import com.jxfs.general.JxfsType;
 
-class JxfsPINCryptoModes extends JxfsType {}
+public class JxfsPINCryptoModes extends JxfsType {
+    /**
+     * A deep copy of this object.
+     */
+    @Override
+    public JxfsType copy() {
+        return new JxfsPINCryptoModes();
+    }
+}

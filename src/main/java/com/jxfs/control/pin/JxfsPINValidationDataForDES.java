@@ -1,5 +1,12 @@
 package com.jxfs.control.pin;
+
+import com.jxfs.general.JxfsType;
 /*
 * Data class for PIN verification using DES algorithm.
 */
-class JxfsPINValidationDataForDES extends JxfsPINValidationData {}
+public class JxfsPINValidationDataForDES extends JxfsPINValidationData {
+    @Override
+    public JxfsType copy() {
+        return new JxfsPINValidationDataForDES();
+    }
+}

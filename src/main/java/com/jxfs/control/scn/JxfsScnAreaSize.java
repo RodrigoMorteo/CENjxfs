@@ -16,4 +16,12 @@ public class JxfsScnAreaSize extends JxfsType implements IJxfsScnConst
 
    public JxfsScnAreaSize (int width, int height) throws JxfsException {}
 
+    @Override
+    public JxfsType copy() {
+        try {
+            return new JxfsScnAreaSize(width, height);
+        } catch (JxfsException e) {
+            return new JxfsScnAreaSize();
+        }
+    }
 }

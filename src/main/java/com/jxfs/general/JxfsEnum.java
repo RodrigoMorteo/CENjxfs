@@ -2,7 +2,7 @@ package com.jxfs.general;
 import java.lang.reflect.*;
 
 public abstract class JxfsEnum extends JxfsType{
-    private transient String _fieldName;
+    protected transient String _fieldName;
     
     protected JxfsEnum(String fieldName) {
     	this._fieldName = fieldName;

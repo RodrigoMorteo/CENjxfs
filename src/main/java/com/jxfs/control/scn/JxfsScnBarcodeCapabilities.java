@@ -8,4 +8,11 @@ import com.jxfs.general.JxfsType;
 public class JxfsScnBarcodeCapabilities extends JxfsType {
 //6.1.2.3
 
+    /**
+     * A deep copy of this object.
+     */
+    @Override
+    public JxfsType copy() {
+        return new JxfsScnBarcodeCapabilities();
+    }
 }

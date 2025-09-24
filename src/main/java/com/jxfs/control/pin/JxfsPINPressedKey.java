@@ -5,4 +5,9 @@ package com.jxfs.control.pin;
 
 import com.jxfs.general.JxfsType;
 
-class JxfsPINPressedKey extends JxfsType {}
+public class JxfsPINPressedKey extends JxfsType {
+    @Override
+    public JxfsType copy() {
+        return new JxfsPINPressedKey();
+    }
+}

@@ -7,4 +7,9 @@ Properties are read only.it is only for EMV RSA keys
 
 import com.jxfs.general.JxfsType;
 
-class JxfsPINEMVCryptoModes extends JxfsType {}
+public class JxfsPINEMVCryptoModes extends JxfsType {
+    @Override
+    public JxfsType copy() {
+        return new JxfsPINEMVCryptoModes();
+    }
+}
