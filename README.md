@@ -22,6 +22,12 @@ This project is licensed under the **MIT License**. See the `LICENSE` file for m
 
 The current codebase is developed and tested using **Java 8**. Compatibility with other Java versions is not guaranteed at this stage.
 
+**Project onboarding**
+
+mvn compile
+
+mvn test
+
 **Attribution**
 
 If you use any part of this project in your own work, please attribute the original author (\Rodrigo Morteo]) by including a clear and visible notice such as:

@@ -18,6 +18,7 @@ public abstract class JxfsType implements Serializable {
      * Constructs a deep copy of the object and returns a reference to that copy. This method should construct deep
      * copies of this object and all objects directly or indirectly referenced by it. A reference to the copy is
      * returned. It is guaranteed that all modifications of the copy won’t affect the original object.
+     * This method is public to allow implementation in other packages.
      * @return A deep copy of this object.
      */
         public abstract JxfsType copy();

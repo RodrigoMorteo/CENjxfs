@@ -2,6 +2,7 @@ package com.jxfs.general;
 
 import com.jxfs.events.IJxfsErrorLogListener;
 import com.jxfs.events.IJxfsLogListener;
+import java.util.Date;
 import java.util.Vector;
 import java.util.concurrent.ConcurrentHashMap;
 import org.slf4j.Logger;
@@ -11,6 +12,11 @@ public class JxfsLogger {
     private static final JxfsLogger INSTANCE = new JxfsLogger();
     private final ConcurrentHashMap<String, String> modules = new ConcurrentHashMap();
     private static final Logger defaultLogger = LoggerFactory.getLogger("CEN/Jxfs");
+
+    private final ConcurrentHashMap<Integer, IJxfsLogListener> logListeners = new ConcurrentHashMap<>();
+    private int nextLogListenerId = 1;
+    private final ConcurrentHashMap<Integer, IJxfsErrorLogListener> errorLogListeners = new ConcurrentHashMap<>();
+    private int nextErrorLogListenerId = 1;
 
     private JxfsLogger() {
     }
@@ -43,9 +49,14 @@ public class JxfsLogger {
 
     public boolean writeErrorLog(Object issuer, String origin, long errorCode, long extendedErrorCode, String message, String hintText, String help_url) {
         Logger logger = this.getLogger(origin);
+        String threadName = Thread.currentThread().getName();
+        Date timestamp = new Date();
         if (logger.isErrorEnabled()) {
             String finalMessage = String.format("ERROR [issuer=%s, origin=%s, errorCode=%d, extendedErrorCode=%d]: %s. Hint: %s. More info: %s", issuer.getClass().getSimpleName(), origin, errorCode, extendedErrorCode, message, hintText, help_url);
             logger.error(finalMessage);
+            for (IJxfsErrorLogListener listener : errorLogListeners.values()) {
+                listener.errorLogOccurred(issuer.getClass().getSimpleName(), origin, errorCode, extendedErrorCode, message, hintText, help_url, threadName, timestamp);
+            }
             return true;
         } else {
             return false;
@@ -54,6 +65,8 @@ public class JxfsLogger {
 
     public boolean writeLog(Object issuer, String origin, int level, String message) {
         Logger logger = this.getLogger(origin);
+        String threadName = Thread.currentThread().getName();
+        Date timestamp = new Date();
         String finalMessage = String.format("LOG [issuer=%s, origin=%s, level=%d]: %s", issuer.getClass().getSimpleName(), origin, level, message);
         if (level >= 1 && level <= 9) {
             logger.info(finalMessage);
@@ -63,6 +76,10 @@ public class JxfsLogger {
             logger.trace(finalMessage);
         } else {
             logger.warn("Unknown log level {} for message: {}", level, finalMessage);
+        }
+
+        for (IJxfsLogListener listener : logListeners.values()) {
+            listener.logOccurred(issuer.getClass().getSimpleName(), origin, level, message, threadName, timestamp);
         }
 
         return true;
@@ -85,39 +102,45 @@ public class JxfsLogger {
         return origin != null && this.modules.containsKey(origin) ? LoggerFactory.getLogger(origin) : defaultLogger;
     }
 
-    public JxfsId addErrorLogListener(IJxfsErrorLogListener listener) {
-        return null;
+    public synchronized JxfsId addErrorLogListener(IJxfsErrorLogListener listener) {
+        int id = nextErrorLogListenerId++;
+        errorLogListeners.put(id, listener);
+        return new JxfsId(id, listener.getDescription());
     }
 
-    public JxfsId addLogListener(IJxfsLogListener listener) {
-        return null;
+    public synchronized JxfsId addLogListener(IJxfsLogListener listener) {
+        int id = nextLogListenerId++;
+        logListeners.put(id, listener);
+        return new JxfsId(id, listener.getDescription());
     }
 
-    public boolean removeErrorLogListener(int listenerId) {
-        return false;
+    public synchronized boolean removeErrorLogListener(int listenerId) {
+        return errorLogListeners.remove(listenerId) != null;
     }
 
-    public boolean removeLogListener(int listenerId) {
-        return false;
+    public synchronized boolean removeLogListener(int listenerId) {
+        return logListeners.remove(listenerId) != null;
     }
 
-    public Vector getErrorLogListeners() {
-        return null;
+    public Vector<IJxfsErrorLogListener> getErrorLogListeners() {
+        return new Vector<>(errorLogListeners.values());
     }
 
-    public Vector getLogListeners() {
-        return null;
+    public Vector<IJxfsLogListener> getLogListeners() {
+        return new Vector<>(logListeners.values());
     }
 
     public IJxfsErrorLogListener getErrorLogListener(int listenerId) {
-        return null;
+        return errorLogListeners.get(listenerId);
     }
 
-    public IJxfsErrorLogListener getLogListener(int listenerId) {
-        return null;
+    public IJxfsLogListener getLogListener(int listenerId) {
+        return logListeners.get(listenerId);
     }
 
     public void shutdown() {
         this.modules.clear();
+        this.logListeners.clear();
+        this.errorLogListeners.clear();
     }
 }

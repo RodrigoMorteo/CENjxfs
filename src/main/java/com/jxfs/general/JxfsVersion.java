@@ -2,6 +2,11 @@ package com.jxfs.general;
 
 import java.util.Objects;
 
+/**
+ * This class is used to store version information about a J/XFS component.
+ * It includes version numbers for the vendor's implementation and the J/XFS standard,
+ * as well as a description string.
+ */
 public class JxfsVersion extends JxfsType {
     private final int vendorMajor;
     private final int vendorMinor;
