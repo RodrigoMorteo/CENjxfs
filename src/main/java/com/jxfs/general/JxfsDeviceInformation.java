@@ -12,7 +12,10 @@ public class JxfsDeviceInformation  implements Serializable
 
     public JxfsDeviceInformation (String localDeviceName, String deviceName, String description, String deviceKey)
     {
-        //TODO: validate method signature and set properties accordingly. 
+        this.localDeviceName = localDeviceName;
+        this.deviceName = deviceName;
+        this.description = description;
+        this.deviceKey = deviceKey;
     }
 
 

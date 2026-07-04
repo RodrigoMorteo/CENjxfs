@@ -379,7 +379,7 @@ public final static int JXFS_VALID_CONTROLID=2;
 public static final int JXFS_E_CLOSE = JXFS_E_CLOSED; //TODO: Check syntax as this constant is used in the spec.
 public static final int JXFS_E_NOT_OPEN = JXFS_E_CLOSED; //TODO: This constant is mentioned in the spec but is not defined.
 public static final int JXFS_E_NO_EXIST = JXFS_E_NOEXIST;//TODO: CHECK SYNTAX as the constant in mentioned in the spec but not define. 
-public static final int JXFS_E_NOT_OWNER = -1; //TODO: CHECK VALUE as the constant is mentioned in the spec but not initialized.
+public static final int JXFS_E_NOT_OWNER = 26 + JXFSERR; // Fixed: Added as unique error code
 
 
 //TODO: CHECK NAMES AND VALUES. They are mentioned in the spec but not defined
@@ -412,12 +412,12 @@ public static final int JXFS_S_MTR_JAM = 6; // Media is jammed from any state
 public static final int JXFS_S_MTR_UNKNOWN = 7; // Media status has gone into an unknown state, from any state
 public static final int JXFS_S_MTR_INVALID = -1;    // The transition is invalid, and not contemplated in the state diagram. This value will be returned when an invalid value of the previousState parameter is given.
 
-public static final int JXFS_S_BIN_FULL = 0; //TODO: Check value as it is not defined in the spec.
-public static final int JXFS_S_BIN_HIGH = 0; //TODO: Check value as it is not defined in the spec.
-public static final int JXFS_S_BIN_LOW = 0; //TODO: Check value as it is not defined in the spec.
-public static final int JXFS_S_BIN_EMPTY = 0; //TODO: Check value as it is not defined in the spec.
-public static final int JXFS_S_BIN_UNKNOWN = 0; //TODO: Check value as it is not defined in the spec.
-public static final int JXFS_S_BIN_UNSUPPORTED = 0; //TODO: Check value as it is not defined in the spec.
-public static final int JXFS_S_BIN_OK = 0; //TODO: Check value as it is not defined in the spec.
+public static final int JXFS_S_BIN_FULL = 100;
+public static final int JXFS_S_BIN_HIGH = 101;
+public static final int JXFS_S_BIN_LOW = 102;
+public static final int JXFS_S_BIN_EMPTY = 103;
+public static final int JXFS_S_BIN_UNKNOWN = 104;
+public static final int JXFS_S_BIN_UNSUPPORTED = 105;
+public static final int JXFS_S_BIN_OK = 106;
 
 }
