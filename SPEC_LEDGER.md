@@ -145,3 +145,51 @@ Contributors and users referencing this codebase should consult this ledger to u
   - **Complex / Interdependent Devices**: `IJxfsComplexDeviceService` sub-component routing and `isInterdependentDevice()` / `getInterDependentDevices()` population.
   - **Operation Cancellation**: Tracking in-flight asynchronous tasks by `identificationID` in `AbstractJxfsBaseService.cancel(...)`.
   - **Firmware Management**: Repository firmware byte loading in `JxfsDeviceInformation.getFirmware()` and async `updateFirmware()` execution.
+
+---
+
+## Magnetic Stripe Device (CWA 14923-3 / CWA 16008-3)
+
+### LEDGER-012: MSD Constant Interface Name and Exact Numeric Offsets (`IJxfsMSDConst`)
+- **Status**: Open — Needs Spec Verification
+- **Area**: `com.jxfs.control.msd.IJxfsMSDConst`
+- **Gap / Ambiguity**:
+  CWA 14923-3 Section 2.4 refers to the MSD constants interface as `JxfsMSDConst`, while other packages in this repository consistently use the `IJxfs*Const` naming pattern (`IJxfsConst`, `IJxfsPINKeypadConst`, `IJxfsScnConst`). In addition, exact numeric offsets relative to `IJxfsConst.JXFS_MSD_OFFSET` (`4000`) for `JXFS_O_MSD_*`, `JXFS_S_MSD_*`, `JXFS_I_MSD_*`, `JXFS_E_MSD_*`, and per-track read status values need confirmation against the CWA 16008-3 Section 6 constant tables.
+- **Current Assumption / Behavior**:
+  Created `IJxfsMSDConst` with unique, non-overlapping constants offset from `IJxfsConst.JXFS_MSD_OFFSET` (`4000`) and bitmask flags `JXFS_MSD_TYPE_SWIPE = 1`, `JXFS_MSD_TYPE_DIP = 2`, `JXFS_MSD_TYPE_MOTOR = 4`.
+- **Action Needed**:
+  Verify exact numeric values and interface naming against the published CWA 16008-3 Section 6 appendix.
+
+---
+
+### LEDGER-013: Deferred `IJxfsMotorizedCard` & `IJxfsMSDSecure` Implementation and `JxfsId` Return-Type Discrepancy
+- **Status**: Open — Needs Spec Verification & Deferred Scope
+- **Area**: `com.jxfs.control.msd.JxfsMagStripe`, `com.jxfs.control.msd.IJxfsMSDSecure`, `com.jxfs.control.IJxfsMotorizedCard`
+- **Gap / Ambiguity**:
+  CWA 14923-3 Section 2.3 depicts `JxfsMagStripe` implementing both `IJxfsMagStripeControl` and `IJxfsMSDSecure` (which extends `IJxfsMotorizedCard`). However, the existing `IJxfsMSDSecure.java` in this repository declares `JxfsId readData(...)` and `JxfsId readWMtrack(...)`, whereas `IJxfsMagStripeControl` and `IJxfsMotorizedCard` return primitive `int` `identificationID` values.
+- **Current Assumption / Behavior**:
+  `JxfsMagStripe` currently implements `IJxfsMagStripeControl` (core swipe/dip read and write operations). Motorized card manipulation (`ejectCard`, `retainCard`, retain bin counters) and secure module / watermark operations (`IJxfsMSDSecure`, `IJxfsMSDSecureService`) are deferred until the `JxfsId` vs. `int` return-type discrepancy is verified against CWA 16008-3.
+
+---
+
+### LEDGER-014: Non-Blocking No-Media Behavior & `JXFS_E_CLAIMED` on MSD I/O
+- **Status**: Open — Deferred Scope
+- **Area**: `com.jxfs.service.AbstractJxfsMagStripeService`, `SampleVendor.VirtualMagStripeService`
+- **Gap / Ambiguity**:
+  Per CWA 14923-3 Section 4.3.3, when `readData()` or `writeData()` is invoked with no media inserted, a Device Service emits an intermediate event (`JXFS_I_MSD_NO_MEDIA_PRESENT`) and waits asynchronously until media is inserted (`JXFS_I_MSD_MEDIA_INSERTED`) or the operation is cancelled via `cancel(identificationID)`. Additionally, CWA 14923-3 removed `JXFS_E_CLAIMED` from `readData`/`writeData` under the assumption that operations from non-claiming controls are queued until `release()`.
+- **Current Assumption / Behavior**:
+  Consistent with `LEDGER-006` and `LEDGER-007` (no internal service command queue yet):
+  1. `VirtualMagStripeService` evaluates card presence immediately and emits `JXFS_E_MSD_NOMEDIA` in the `JxfsOperationCompleteEvent` if no card is inserted.
+  2. `AbstractJxfsMagStripeService` throws `JXFS_E_CLAIMED` immediately if a different control holds an active claim.
+- **Action Needed**:
+  Replace with an async wait-for-media and command queue mechanism when service-side scheduling and `cancel(identificationID)` are implemented.
+
+---
+
+### LEDGER-015: `JxfsMSDReadData` Accessors & Java 8 Generics on `writeData`
+- **Status**: Open — Needs Spec Verification
+- **Area**: `com.jxfs.control.msd.JxfsMSDReadData`, `com.jxfs.control.msd.IJxfsMagStripeControl#writeData`
+- **Gap / Ambiguity**:
+  CWA 14923-3 (published pre-Java 5) specifies `writeData(java.util.Vector wdata, boolean newCard)` with an unparameterized `Vector` containing `byte[]` elements (index `0` = track 1, `1` = track 2, `2` = track 3). Exact getter names on `JxfsMSDReadData` should also be cross-checked against CWA 16008-3 Section 5.3.
+- **Current Assumption / Behavior**:
+  Used `Vector<byte[]>` for Java 8 type safety (binary-compatible with raw `Vector`), validated `wdata.size() <= 3`, and exposed `getTrack1/2/3()`, `getTrack1/2/3Status()`, and `getTracksRead()` with defensive byte-array copies on `JxfsMSDReadData`.
