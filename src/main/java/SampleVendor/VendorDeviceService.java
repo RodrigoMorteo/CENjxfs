@@ -1,173 +1,67 @@
-package SampleVendor; // Vendor-specific package
+package SampleVendor;
 
-import com.jxfs.service.IJxfsBaseService;
-
-import java.util.Vector;
-
-import com.jxfs.events.*; // For events and exceptions
-import com.jxfs.general.JxfsLocalDeviceInformation;
-import com.jxfs.general.JxfsStatus;
-import com.jxfs.general.JxfsType;
+import com.jxfs.events.JxfsException;
 import com.jxfs.general.JxfsVersion;
+import com.jxfs.service.AbstractJxfsBaseService;
 
-public class VendorDeviceService implements IJxfsBaseService {
+/**
+ * Reference virtual Device Service extending {@link AbstractJxfsBaseService}.
+ *
+ * <p>Demonstrates how a vendor service plugs into the CEN J/XFS base infrastructure
+ * without requiring attached physical hardware. Suitable for local integration testing
+ * and sample applications.</p>
+ */
+public class VendorDeviceService extends AbstractJxfsBaseService {
 
-    // ... Private members for device state, connection, etc. ...
-
-    @Override
-    public void initialize(JxfsLocalDeviceInformation deviceInfo) throws JxfsException {
-        // ... Initialize the device using deviceInfo ...
-        // ... Handle potential errors, throw JxfsException if necessary ...
+    /**
+     * Constructs a new virtual {@code VendorDeviceService}.
+     */
+    public VendorDeviceService() {
+        super();
     }
 
+    /**
+     * {@inheritDoc}
+     */
     @Override
-    public int registerControl(String controlType, IJxfsEventNotification callbacks) 
-           throws JxfsException {
-			return 0;
-        // ... Store the callbacks object for event delivery ...
-        // ... Handle concurrency, add the control to the list of connected controls ...
-        // ... Return a unique ID for the control ... 
+    public JxfsVersion getDeviceServiceVersion(int control_id) throws JxfsException {
+        ensureInitialized();
+        synchronized (stateLock) {
+            ensureRegistered(control_id);
+        }
+        return new JxfsVersion(1, 0, 0, 1, 0, "SampleVendor Virtual Device Service 1.0");
     }
 
-	@Override
-	public int open(int control_id) throws JxfsException {
-		// TODO Auto-generated method stub
-		return 0;
-	}
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public String getPhysicalDeviceName(int control_id) throws JxfsException {
+        ensureInitialized();
+        synchronized (stateLock) {
+            ensureRegistered(control_id);
+            ensureOpened(control_id);
+            String logicalName = (deviceInfo != null && deviceInfo.getLocalDeviceName() != null)
+                ? deviceInfo.getLocalDeviceName()
+                : "VirtualDevice";
+            return "SampleVendor Virtual " + logicalName;
+        }
+    }
 
-	@Override
-	public int close(int control_id) throws JxfsException {
-		// TODO Auto-generated method stub
-		return 0;
-	}
-
-	@Override
-	public boolean claim(int timeout, int control_id) throws JxfsException {
-		// TODO Auto-generated method stub
-		return false;
-	}
-
-	@Override
-	public boolean claim(String tag, int timeout, int control_id) throws JxfsException {
-		// TODO Auto-generated method stub
-		return false;
-	}
-
-	@Override
-	public boolean release(int timeout, int control_id) throws JxfsException {
-		// TODO Auto-generated method stub
-		return false;
-	}
-
-	@Override
-	public void cancel(int identificationID, int control_id) throws JxfsException {
-		// TODO Auto-generated method stub
-		
-	}
-
-	@Override
-	public JxfsStatus getStatus(int control_id) throws JxfsException {
-		// TODO Auto-generated method stub
-		return null;
-	}
-
-	@Override
-	public JxfsVersion getDeviceServiceVersion(int control_id) throws JxfsException {
-		// TODO Auto-generated method stub
-		return null;
-	}
-
-	@Override
-	public String getPhysicalDeviceDescription(int control_id) throws JxfsException {
-		// TODO Auto-generated method stub
-		return null;
-	}
-
-	@Override
-	public String getPhysicalDeviceName(int control_id) throws JxfsException {
-		// TODO Auto-generated method stub
-		return null;
-	}
-
-	@Override
-	public boolean updateFirmware(int control_id) throws JxfsException {
-		// TODO Auto-generated method stub
-		return false;
-	}
-
-	@Override
-	public int getFirmwareStatus(int control_id) throws JxfsException {
-		// TODO Auto-generated method stub
-		return 0;
-	}
-
-	@Override
-	public JxfsVersion getDeviceFirmwareVersion(int control_id) throws JxfsException {
-		// TODO Auto-generated method stub
-		return null;
-	}
-
-	@Override
-	public JxfsVersion getRepositoryFirmwareVersion(int control_id) throws JxfsException {
-		// TODO Auto-generated method stub
-		return null;
-	}
-
-	@Override
-	public boolean isPowerSaveModeSupported(int control_id) throws JxfsException {
-		// TODO Auto-generated method stub
-		return false;
-	}
-
-	@Override
-	public int wakeUpFromPowerSave(int control_id) throws JxfsException {
-		// TODO Auto-generated method stub
-		return 0;
-	}
-
-	@Override
-	public int directIO(int command, JxfsType serializable, int control_id) throws JxfsException {
-		// TODO Auto-generated method stub
-		return 0;
-	}
-
-
-
-
-	@Override
-	public void deregisterControl(int control_id) throws JxfsException {
-		// TODO Auto-generated method stub
-		
-	}
-
-	@Override
-	public void connectionFailure(int control_id) {
-		// TODO Auto-generated method stub
-		
-	}
-
-	@Override
-	public void shutdown() throws JxfsException {
-		// TODO Auto-generated method stub
-		
-	}
-
-	@Override
-	public boolean isInterdependentDevice() throws JxfsException {
-		// TODO Auto-generated method stub
-		return false;
-	}
-
-	@Override
-	public Vector getInterDependentDevices() throws JxfsException {
-		// TODO Auto-generated method stub
-		return null;
-	}
-
-    // ... Implement other required methods from IJxfsBaseService ...
-
-    // ... Device-specific methods for interacting with the hardware ...
-
-    // ... Private methods for event generation and error handling ... 
-
+    /**
+     * {@inheritDoc}
+     */
+    @Override
+    public String getPhysicalDeviceDescription(int control_id) throws JxfsException {
+        ensureInitialized();
+        synchronized (stateLock) {
+            ensureRegistered(control_id);
+            ensureOpened(control_id);
+            String desc = (deviceInfo != null && deviceInfo.getDescription() != null
+                    && !deviceInfo.getDescription().isEmpty())
+                ? deviceInfo.getDescription()
+                : "Virtual J/XFS Reference Device";
+            return "SampleVendor: " + desc;
+        }
+    }
 }

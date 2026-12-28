@@ -12,9 +12,12 @@ import com.jxfs.general.JxfsType;
 import com.jxfs.general.JxfsVersion;
 
 /**
- * Mock implementation of IJxfsBaseControl for the Device Manager MVP.
- * This class provides stub implementations for all required methods.
+ * Mock implementation of {@link IJxfsBaseControl} used during Phase 1 Device Manager MVP.
+ *
+ * @deprecated Replaced by {@link com.jxfs.control.JxfsBaseControl} bound to a real
+ *             {@link com.jxfs.service.IJxfsBaseService} (such as {@code SampleVendor.VendorDeviceService}).
  */
+@Deprecated
 public class JxfsMockDeviceControl implements IJxfsBaseControl {
     
     private String logicalName;

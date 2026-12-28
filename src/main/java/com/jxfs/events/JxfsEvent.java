@@ -28,11 +28,12 @@ public abstract class JxfsEvent extends EventObject  {
 	}
 
     /**
-    * Sets the source of this event. This is filled with the Device Service object (as the events are generated here),
-    * but is replaced by the Device Control object before it is passed to the application.
-    * @param source The new source object.
-    */
-    void setSource(Object source) {
+     * Sets the source of this event. This is filled with the Device Service object (as the events are generated here),
+     * but is replaced by the Device Control object before it is passed to the application.
+     *
+     * @param source The new source object.
+     */
+    public void setSource(Object source) {
         super.source = source;
     }
 

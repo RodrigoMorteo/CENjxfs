@@ -28,6 +28,10 @@ mvn compile
 
 mvn test
 
+**Specification Ledger**
+
+Because implementing the CEN CWA 16008 J/XFS standard involves specification ambiguities, interface gaps, and phased implementation decisions, this project maintains a living ledger in [SPEC_LEDGER.md](SPEC_LEDGER.md). It records every gap, assumption, naming discrepancy, and intentionally deferred subsystem encountered during development so contributors and developers using this codebase as a reference have a transparent record of open questions and current design conventions.
+
 **Attribution**
 
 If you use any part of this project in your own work, please attribute the original author (\Rodrigo Morteo]) by including a clear and visible notice such as:

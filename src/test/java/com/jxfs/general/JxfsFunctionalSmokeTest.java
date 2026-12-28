@@ -1,34 +1,47 @@
 package com.jxfs.general;
 
 import com.jxfs.control.IJxfsBaseControl;
+import com.jxfs.control.JxfsBaseControl;
 import com.jxfs.events.JxfsException;
-import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.nio.file.Path;
+import java.util.Vector;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Functional smoke test for Phase 1 MVP.
- * Validates that the Device Manager initializes, parses config, and can hand off to a dummy control.
+ * Functional smoke tests validating that the Device Manager initializes, parses config
+ * in isolation (without modifying the repository's {@code jxfs.properties}), and wires
+ * real {@link JxfsBaseControl} instances to configured {@link com.jxfs.service.IJxfsBaseService}s.
  */
 class JxfsFunctionalSmokeTest {
 
-    @BeforeAll
-    static void setUpClass() {
-        // Ensure jxfs.properties exists for configuration
-        File propsFile = new File("jxfs.properties");
-        if (!propsFile.exists()) {
-            fail("jxfs.properties not found. This test requires the configuration file.");
-        }
-    }
+    @TempDir
+    Path tempDir;
 
     @BeforeEach
     void setUp() {
         System.clearProperty("jxfs.test.mode");
-        // Reset singletons for each test
+        System.clearProperty("jxfs.config.file");
+        resetSingleton(JxfsDeviceManager.class);
+        resetSingleton(JxfsConfiguration.class);
+    }
+
+    @AfterEach
+    void tearDown() {
+        try {
+            JxfsDeviceManager.getReference().shutdown();
+        } catch (Exception ignored) {
+            // Cleanup best-effort
+        }
+        System.clearProperty("jxfs.config.file");
         resetSingleton(JxfsDeviceManager.class);
         resetSingleton(JxfsConfiguration.class);
     }
@@ -43,78 +56,69 @@ class JxfsFunctionalSmokeTest {
         }
     }
 
+    private void loadConfig(String content) throws IOException {
+        File propsFile = tempDir.resolve("jxfs-smoke.properties").toFile();
+        try (FileWriter writer = new FileWriter(propsFile)) {
+            writer.write(content);
+        }
+        System.setProperty("jxfs.config.file", propsFile.getAbsolutePath());
+        resetSingleton(JxfsConfiguration.class);
+        resetSingleton(JxfsDeviceManager.class);
+    }
+
     @Test
     void smokeTest_deviceManagerInitializesAndHandsOffToControl() throws JxfsException, IOException {
-        // Step 1: Create a test configuration file
-        File propsFile = new File("jxfs.properties");
-        try (FileWriter writer = new FileWriter(propsFile)) {
-            writer.write("workstation.name=SmokeTestWorkstation\n");
-            writer.write("device.smokeTestDevice.type=MSD\n");
-            writer.write("device.smokeTestDevice.service=com.jxfs.general.JxfsMockDeviceControl\n");
-            writer.write("device.smokeTestDevice.description=Smoke Test Device\n");
-        }
+        loadConfig(
+            "workstation.name=SmokeTestWorkstation\n"
+            + "device.smokeTestDevice.type=MSD\n"
+            + "device.smokeTestDevice.service=SampleVendor.VendorDeviceService\n"
+            + "device.smokeTestDevice.description=Smoke Test Device\n"
+        );
 
-        // Step 2: Reset configuration to reload from the new file
-        resetSingleton(JxfsConfiguration.class);
-
-        // Step 3: Get Device Manager reference (should load config)
         JxfsDeviceManager dm = JxfsDeviceManager.getReference();
         assertNotNull(dm, "Device Manager should be initialized");
 
-        // Step 4: Verify configuration was loaded
-        assertEquals("smokeTestDevice", dm.getLocalDeviceInformation("smokeTestDevice").getLocalDeviceName(),
-                "Device name should be loaded from config");
+        assertEquals(
+            "smokeTestDevice",
+            dm.getLocalDeviceInformation("smokeTestDevice").getLocalDeviceName(),
+            "Device name should be loaded from config"
+        );
 
-        // Step 5: Request a device control (should hand off to dummy control)
         IJxfsBaseControl control = dm.getDevice("smokeTestDevice");
         assertNotNull(control, "Device control should not be null");
-        assertTrue(control instanceof JxfsMockDeviceControl,
-                "Device control should be an instance of JxfsMockDeviceControl");
+        assertTrue(control instanceof JxfsBaseControl, "Device control should default to JxfsBaseControl");
+        assertEquals("smokeTestDevice", control.getDeviceName(), "Control should have the correct device name");
 
-        // Step 6: Verify the control has the correct device name
-        assertEquals("smokeTestDevice", control.getDeviceName(),
-                "Control should have the correct device name");
-
-        // Step 7: Verify we can get the same control again (caching)
+        // Second getDevice returns a fresh control bound to the same shared service (CWA 16008-1)
         IJxfsBaseControl control2 = dm.getDevice("smokeTestDevice");
-        assertSame(control, control2, "Device control should be cached and reused");
+        assertNotSame(control, control2, "Each getDevice call should return a distinct control");
 
-        // Step 8: Verify device list returns the configured device
-        java.util.Vector<JxfsDeviceInformation> deviceList = dm.getDeviceList(IJxfsConst.JXFS_LEVEL_CONFIGURED);
-        assertFalse(deviceList.isEmpty(), "Device list should contain configured devices");
-        assertEquals(1, deviceList.size(), "Device list should contain exactly one device");
+        Vector<JxfsDeviceInformation> deviceList = dm.getDeviceList(IJxfsConst.JXFS_LEVEL_CONFIGURED);
+        assertEquals(1, deviceList.size(), "Device list should contain exactly one configured device");
+        assertEquals(1, dm.getDeviceList(IJxfsConst.JXFS_LEVEL_ACTIVE).size(), "Service should be active");
 
-        // Step 9: Verify we can stop and shutdown
         dm.stop("smokeTestDevice");
-        assertNull(dm.getLocalDeviceInformation("smokeTestDevice"),
-                "Device should be removed after stop");
+        assertFalse(dm.isDeviceActive("smokeTestDevice"), "Service should be inactive after stop");
+        assertNotNull(dm.getLocalDeviceInformation("smokeTestDevice"), "Device config should persist after stop");
 
         dm.shutdown();
-        assertTrue(dm.getConfiguredDeviceNames().isEmpty(),
-                "All devices should be cleared after shutdown");
+        assertTrue(dm.getConfiguredDeviceNames().isEmpty(), "All devices should be cleared after shutdown");
     }
 
     @Test
     void smokeTest_deviceManagerHandlesMultipleDevices() throws JxfsException, IOException {
-        // Step 1: Create a test configuration with multiple devices
-        File propsFile = new File("jxfs.properties");
-        try (FileWriter writer = new FileWriter(propsFile)) {
-            writer.write("workstation.name=MultiDeviceTest\n");
-            writer.write("device.device1.type=MSD\n");
-            writer.write("device.device1.service=com.jxfs.general.JxfsMockDeviceControl\n");
-            writer.write("device.device1.description=Device 1\n");
-            writer.write("device.device2.type=PIN\n");
-            writer.write("device.device2.service=com.jxfs.general.JxfsMockDeviceControl\n");
-            writer.write("device.device2.description=Device 2\n");
-        }
-
-        // Step 2: Reset and initialize
-        resetSingleton(JxfsConfiguration.class);
-        resetSingleton(JxfsDeviceManager.class);
+        loadConfig(
+            "workstation.name=MultiDeviceTest\n"
+            + "device.device1.type=MSD\n"
+            + "device.device1.service=SampleVendor.VendorDeviceService\n"
+            + "device.device1.description=Device 1\n"
+            + "device.device2.type=PIN\n"
+            + "device.device2.service=SampleVendor.VendorDeviceService\n"
+            + "device.device2.description=Device 2\n"
+        );
 
         JxfsDeviceManager dm = JxfsDeviceManager.getReference();
 
-        // Step 3: Get both devices
         IJxfsBaseControl control1 = dm.getDevice("device1");
         IJxfsBaseControl control2 = dm.getDevice("device2");
 
@@ -122,35 +126,22 @@ class JxfsFunctionalSmokeTest {
         assertNotNull(control2, "Second device control should not be null");
         assertNotSame(control1, control2, "Different devices should have different controls");
 
-        // Step 4: Verify both are in the device list
-        java.util.Vector<JxfsDeviceInformation> deviceList = dm.getDeviceList(IJxfsConst.JXFS_LEVEL_CONFIGURED);
+        Vector<JxfsDeviceInformation> deviceList = dm.getDeviceList(IJxfsConst.JXFS_LEVEL_CONFIGURED);
         assertEquals(2, deviceList.size(), "Device list should contain both devices");
     }
 
     @Test
-    void smokeTest_deviceManagerInitializesWithEmptyConfig() throws JxfsException, IOException {
-        // Step 1: Create an empty configuration
-        File propsFile = new File("jxfs.properties");
-        try (FileWriter writer = new FileWriter(propsFile)) {
-            writer.write("workstation.name=EmptyConfigTest\n");
-        }
-
-        resetSingleton(JxfsConfiguration.class);
-        resetSingleton(JxfsDeviceManager.class);
+    void smokeTest_deviceManagerInitializesWithEmptyConfig() throws IOException {
+        loadConfig("workstation.name=EmptyConfigTest\n");
 
         JxfsDeviceManager dm = JxfsDeviceManager.getReference();
-
-        // Step 2: Verify DM initializes even with no devices
         assertNotNull(dm, "Device Manager should initialize even with empty config");
 
-        // Step 3: Verify device list is empty
-        java.util.Vector<JxfsDeviceInformation> deviceList = dm.getDeviceList(IJxfsConst.JXFS_LEVEL_CONFIGURED);
+        Vector<JxfsDeviceInformation> deviceList = dm.getDeviceList(IJxfsConst.JXFS_LEVEL_CONFIGURED);
         assertTrue(deviceList.isEmpty(), "Device list should be empty when no devices configured");
 
-        // Step 4: Verify requesting a non-existent device throws
-        JxfsException exception = assertThrows(JxfsException.class,
-                () -> dm.getDevice("nonexistent"));
+        JxfsException exception = assertThrows(JxfsException.class, () -> dm.getDevice("nonexistent"));
         assertEquals(IJxfsConst.JXFS_E_NOSERVICE, exception.getErrorCode(),
-                "Should throw JXFS_E_NOSERVICE for unknown device");
+            "Should throw JXFS_E_NOSERVICE for unknown device");
     }
 }
